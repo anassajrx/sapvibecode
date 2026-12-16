@@ -397,10 +397,80 @@
   $('#zoomOut').addEventListener('click', () => zoomBy(0.8));
   $('#closeDetails').addEventListener('click', closeDetails);
   $('#animBtn').addEventListener('click', e => { svg.classList.toggle('animate'); e.currentTarget.classList.toggle('on'); });
+  // ---- SVG export: real SVG text instead of HTML labels, serialized as strict XML
+  const measureCtx = document.createElement('canvas').getContext('2d');
+  function wrapText(text, maxW, font) {
+    measureCtx.font = font;
+    const fits = t => measureCtx.measureText(t).width <= maxW;
+    const tokens = text.replace(/\s+/g, ' ').trim().split(' ');
+    const lines = []; let cur = '';
+    const pushWord = w => {
+      // split over-long words at _ . - / and, as a last resort, by characters
+      if (fits(w)) return [w];
+      const parts = w.split(/(?<=[_.\-\/])/); const out = []; let acc = '';
+      for (const p of parts) {
+        if (fits(acc + p)) { acc += p; continue; }
+        if (acc) out.push(acc);
+        acc = '';
+        for (const ch of p) { if (fits(acc + ch)) acc += ch; else { if (acc) out.push(acc); acc = ch; } }
+      }
+      if (acc) out.push(acc);
+      return out;
+    };
+    for (const tk of tokens) {
+      const pieces = pushWord(tk);
+      for (let k = 0; k < pieces.length; k++) {
+        const pc = pieces[k], sep = k === 0 && cur ? ' ' : '';
+        if (cur && fits(cur + sep + pc)) cur += sep + pc;
+        else { if (cur) lines.push(cur); cur = pc; }
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function labelsToText(root) {
+    const NS = 'http://www.w3.org/2000/svg';
+    root.querySelectorAll('foreignObject').forEach(fo => {
+      const x = +fo.getAttribute('x'), y = +fo.getAttribute('y'), w = +fo.getAttribute('width'), h = +fo.getAttribute('height');
+      const div = fo.firstElementChild; if (!div) { fo.remove(); return; }
+      const below = div.classList.contains('lbl-below');
+      const size = below ? 10.5 : 11, lh = size * (below ? 1.15 : 1.18);
+      const bold = !!div.querySelector('b');
+      const font = `${bold ? '600 ' : ''}${size}px "Segoe UI", Arial, sans-serif`;
+      let lines = wrapText(div.textContent || '', Math.max(10, w - 6), font);
+      const max = Math.max(1, Math.floor(h / lh));
+      if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] = lines[max - 1].replace(/.?$/, '…'); }
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-family', 'Segoe UI, Arial, sans-serif');
+      t.setAttribute('font-size', size);
+      if (bold) t.setAttribute('font-weight', '600');
+      t.setAttribute('fill', below ? '#32363a' : '#1d2d3e');
+      if (below) { t.setAttribute('stroke', '#fff'); t.setAttribute('stroke-width', '3'); t.setAttribute('stroke-linejoin', 'round'); t.setAttribute('paint-order', 'stroke'); }
+      const top = below ? y + size * 0.95 : y + (h - lines.length * lh) / 2 + size * 0.9;
+      lines.forEach((ln, k) => {
+        const sp = document.createElementNS(NS, 'tspan');
+        sp.setAttribute('x', (x + w / 2).toFixed(1));
+        sp.setAttribute('y', (top + k * lh).toFixed(1));
+        sp.textContent = ln; t.appendChild(sp);
+      });
+      fo.replaceWith(t);
+    });
+  }
+  function buildExportSvg() {
+    const s = state.layout.size, W = Math.round(s.w), H = Math.round(s.h);
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.setAttribute('width', W); el.setAttribute('height', H); el.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    el.innerHTML = `<defs>${state.layout.defs}</defs><rect width="100%" height="100%" fill="#f7f9fb"/>${state.layout.content}`;
+    labelsToText(el);
+    el.querySelectorAll('.sel,.hl').forEach(n => n.classList.remove('sel', 'hl'));
+    el.querySelectorAll('.hit').forEach(n => n.remove()); // invisible click targets
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(el);
+  }
+  window.__buildExportSvg = () => state.layout && buildExportSvg();
   $('#exportBtn').addEventListener('click', () => {
     if (!state.layout) return;
-    const s = state.layout.size;
-    const out = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(s.w)}" height="${Math.round(s.h)}" viewBox="0 0 ${Math.round(s.w)} ${Math.round(s.h)}"><defs>${state.layout.defs}</defs><rect width="100%" height="100%" fill="#f7f9fb"/>${state.layout.content}</svg>`;
+    const out = buildExportSvg();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([out], { type: 'image/svg+xml' }));
     a.download = (state.current || 'iflow').split('/').pop().replace(/\.\w+$/, '') + '.svg';

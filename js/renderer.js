@@ -76,7 +76,7 @@
     return `<path d="${ICONS[name]}" transform="translate(${f(x)},${f(y)}) scale(${s})" fill="none" stroke="${color}" stroke-width="${1.5 / s}" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
 
-  function soft(t) { return esc(t).replace(/([_.\-\/])/g, '$1<wbr>'); }
+  function soft(t) { return esc(t).replace(/([_.\-\/])/g, '$1<wbr/>'); }
   function fo(x, y, w, h, html, cls) {
     return `<foreignObject x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"><div xmlns="http://www.w3.org/1999/xhtml" class="${cls}">${html}</div></foreignObject>`;
   }
@@ -157,7 +157,7 @@
   .badge-txt{font:10px "Segoe UI",Arial,sans-serif;fill:#fff;dominant-baseline:central}
   .loop-mark{font:bold 13px Arial,sans-serif;text-anchor:middle}
   .lbl{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;font:11px/1.18 "Segoe UI",Arial,sans-serif;color:#1d2d3e;overflow:hidden;overflow-wrap:anywhere;box-sizing:border-box;padding:0 3px}
-  .lbl-below{width:100%;height:100%;text-align:center;font:10.5px/1.15 "Segoe UI",Arial,sans-serif;color:#32363a;overflow:hidden;word-break:break-word}
+  .lbl-below{width:100%;height:100%;text-align:center;font:10.5px/1.15 "Segoe UI",Arial,sans-serif;color:#32363a;overflow:hidden;word-break:break-word;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
   .animate .seq .line{stroke-dasharray:9 6;animation:march 0.9s linear infinite}
   .animate .msg .line{animation:march 0.7s linear infinite}
   .animate .node.t-start circle.box,.animate .node.t-timerStart circle.box,.animate .node.t-messageStart circle.box{animation:pulse 1.6s ease-in-out infinite}
