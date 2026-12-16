@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iFlow Visualizer · SAP CPI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6ed1'/%3E%3Ccircle cx='8' cy='16' r='3.5' fill='%23fff'/%3E%3Crect x='13' y='12' width='8' height='8' rx='2' fill='%23fff'/%3E%3Cpath d='M24 16l3-3 3 3-3 3z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="logo"></span>iFlow Visualizer <span class="sub">SAP Cloud Integration</span></div>
+    <label class="btn primary">Upload iFlow
+      <input id="fileInput" type="file" accept=".zip,.iflw,.xml,.groovy,.gsh,.js,.xsl,.xslt,.prop" multiple hidden>
+    </label>
+    <button id="demoBtn" class="btn">Load demo</button>
+    <select id="iflowSelect" hidden></select>
+    <div class="spacer"></div>
+    <div class="search"><input id="search" type="search" placeholder="Find a step, script, system…  ( / )"><span id="searchCount"></span></div>
+    <button id="animBtn" class="btn toggle" title="Animate the message flow">▶ Animate</button>
+    <div class="zoom">
+      <button id="zoomOut" class="btn icon" title="Zoom out (-)">−</button>
+      <span id="zoomLbl">100%</span>
+      <button id="zoomIn" class="btn icon" title="Zoom in (+)">+</button>
+      <button id="fitBtn" class="btn" title="Fit to screen (F)">Fit</button>
+    </div>
+    <button id="exportBtn" class="btn" title="Download the diagram as SVG">Export SVG</button>
+  </header>
+
+  <aside id="summary"></aside>
+
+  <main id="stage">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <defs id="defs"></defs>
+      <g id="viewport"></g>
+    </svg>
+    <div id="empty">
+      <div class="empty-card">
+        <div class="empty-art">
+          <span class="e-ev"></span><i></i><span class="e-step s1"></span><i></i><span class="e-dia"></span><i></i><span class="e-step s2"></span><i></i><span class="e-ev end"></span>
+        </div>
+        <h1>See any CPI iFlow as a diagram</h1>
+        <p>Drop an exported iFlow <b>.zip</b>, a package <b>.zip</b>, or a <b>.iflw</b> file here. Everything runs in your browser: no AI, and nothing is uploaded to a server.</p>
+        <div class="empty-actions">
+          <label class="btn primary big">Choose file<input id="emptyFile" type="file" accept=".zip,.iflw,.xml" multiple hidden></label>
+          <button id="emptyDemo" class="btn big">Try the demo iFlow</button>
+        </div>
+        <p class="muted small">Tip: in CPI, open the iFlow and choose <b>Export</b> (or <b>Download</b>) to get the .zip with its scripts and mappings.</p>
+      </div>
+    </div>
+    <div id="legend">
+      <span><i style="background:#0a6ed1"></i>Transformation</span>
+      <span><i style="background:#d0620a"></i>Script</span>
+      <span><i style="background:#7a3fc7"></i>Mapping</span>
+      <span><i style="background:#b26b00"></i>Routing</span>
+      <span><i style="background:#18794e"></i>External call</span>
+      <span><i style="background:#c0306a"></i>Process call</span>
+      <span><i style="background:#5b6b7c"></i>Persistence</span>
+      <span><i class="line"></i>Sequence</span>
+      <span><i class="line dashed"></i>Channel</span>
+    </div>
+    <div id="dropHint">Drop the iFlow here</div>
+  </main>
+
+  <aside id="details">
+    <button id="closeDetails" class="close" title="Close (Esc)">×</button>
+    <div id="detailsBody"></div>
+  </aside>
+  <div id="toast" hidden></div>
+</div>
+<script src="js/zip.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
